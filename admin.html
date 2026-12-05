@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard — FoodBridge</title>
+    <meta
+      name="description"
+      content="FoodBridge Admin Console to view, manage, edit, and cancel surplus food donations and pickup bookings."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body data-page="admin">
+    <!-- Mobile Top Bar -->
+    <div class="mobile-dash-bar">
+      <a href="./index.html" class="brand-wordmark">FoodBridge</a>
+      <button
+        type="button"
+        id="mobile-sidebar-toggle"
+        class="mobile-menu-btn"
+        style="display: inline-flex"
+        aria-label="Open admin sidebar"
+      >
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+
+    <!-- Admin Dashboard Shell -->
+    <div class="dashboard-shell">
+      <aside id="dashboard-sidebar" class="sidebar" aria-label="Admin navigation">
+        <div class="sidebar-top">
+          <a href="./index.html" class="brand-wordmark">FoodBridge</a>
+
+          <div class="sidebar-user">
+            <span id="admin-user-label" class="sidebar-user-name">Admin Console</span>
+            <span id="admin-user-email" class="sidebar-user-meta">Sign in to manage records</span>
+          </div>
+
+          <nav class="sidebar-nav" aria-label="Database views">
+            <button type="button" class="sidebar-nav-btn active" data-admin-tab="supabase_bookings">
+              <span class="sidebar-nav-btn-left">
+                <i data-lucide="calendar-check"></i>
+                <span>Pickup Bookings</span>
+              </span>
+              <span id="count-sb-bookings" class="sidebar-count">0</span>
+            </button>
+
+            <button type="button" class="sidebar-nav-btn" data-admin-tab="supabase_donations">
+              <span class="sidebar-nav-btn-left">
+                <i data-lucide="database"></i>
+                <span>Supabase Donations</span>
+              </span>
+              <span id="count-sb-donations" class="sidebar-count">0</span>
+            </button>
+
+            <button type="button" class="sidebar-nav-btn" data-admin-tab="firebase_donations">
+              <span class="sidebar-nav-btn-left">
+                <i data-lucide="radio"></i>
+                <span>Live Donations</span>
+              </span>
+              <span id="count-fb-donations" class="sidebar-count">0</span>
+            </button>
+
+            <a href="./index.html" class="sidebar-nav-btn">
+              <span class="sidebar-nav-btn-left">
+                <i data-lucide="globe"></i>
+                <span>Public Website</span>
+              </span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+          <button type="button" class="btn btn-secondary btn-sm btn-full" data-theme-toggle>
+            <i data-lucide="contrast"></i>
+            <span data-theme-label>Dark Mode</span>
+          </button>
+          <button type="button" id="admin-logout-btn" class="btn btn-ghost btn-sm btn-full hidden">
+            <i data-lucide="log-out"></i>
+            <span>Sign Out Admin</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="workspace-header">
+          <div>
+            <h1 id="admin-view-title" class="workspace-title">Pickup Bookings (Supabase)</h1>
+            <p id="admin-view-subtitle" class="workspace-subtitle">
+              View, edit, confirm, cancel, or export records stored in your database.
+            </p>
+          </div>
+          <div class="filter-tabs" role="tablist" aria-label="Quick database switcher">
+            <button type="button" class="filter-tab active" data-admin-tab="supabase_bookings">
+              Bookings
+            </button>
+            <button type="button" class="filter-tab" data-admin-tab="supabase_donations">
+              SB Donations
+            </button>
+            <button type="button" class="filter-tab" data-admin-tab="firebase_donations">
+              Live Feed DB
+            </button>
+          </div>
+        </header>
+
+        <!-- KPI Strip -->
+        <section class="kpi-strip" aria-label="Admin overview metrics">
+          <div class="kpi-cell">
+            <div class="kpi-label">Total Records</div>
+            <div id="kpi-admin-total" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Active / Pending</div>
+            <div id="kpi-admin-active" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Claimed / Confirmed</div>
+            <div id="kpi-admin-claimed" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Completed / Cancelled</div>
+            <div id="kpi-admin-closed" class="kpi-value">0</div>
+          </div>
+        </section>
+
+        <!-- Gate A: Supabase Admin Sign-In Card -->
+        <section id="supabase-auth-gate" class="admin-auth-card hidden" aria-label="Supabase admin login">
+          <div>
+            <h2 style="font-size: 1.35rem">Sign in to Supabase Admin</h2>
+            <p class="field-hint" style="margin-top: 4px">
+              Authenticate with your admin email (<strong>dhyans9164@gmail.com</strong>) to view,
+              edit, and cancel records in your Supabase database.
+            </p>
+          </div>
+
+          <div id="sb-auth-alert" class="form-alert" role="alert"></div>
+
+          <form id="sb-admin-login-form" class="form-stack" novalidate>
+            <div class="field">
+              <label for="sb-admin-email">Admin email</label>
+              <input
+                id="sb-admin-email"
+                name="email"
+                type="email"
+                value="dhyans9164@gmail.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="sb-admin-password">Admin password</label>
+              <input
+                id="sb-admin-password"
+                name="password"
+                type="password"
+                minlength="6"
+                placeholder="Enter your Supabase password"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+
+            <div class="form-row">
+              <button type="submit" id="sb-login-submit" class="btn btn-primary btn-full">
+                Sign In
+              </button>
+              <button type="button" id="sb-signup-btn" class="btn btn-secondary btn-full">
+                Create Admin Account
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Gate B: Firebase Admin Sign-In Card -->
+        <section id="firebase-auth-gate" class="admin-auth-card hidden" aria-label="Firebase admin login">
+          <div>
+            <h2 style="font-size: 1.35rem">Sign in as Firebase Admin</h2>
+            <p class="field-hint" style="margin-top: 4px">
+              Sign in with your verified Google account (<strong>dhyans9164@gmail.com</strong>) to
+              view and manage all real-time Firestore donations.
+            </p>
+          </div>
+
+          <div id="fb-auth-alert" class="form-alert" role="alert"></div>
+
+          <button type="button" id="fb-admin-google-btn" class="btn btn-primary btn-full">
+            Continue with Google
+          </button>
+        </section>
+
+        <!-- Admin Data Workspace -->
+        <section id="admin-data-section" class="hidden" aria-label="Donation records manager">
+          <div class="admin-toolbar">
+            <div class="filter-input-wrap">
+              <i data-lucide="search"></i>
+              <input
+                id="admin-search"
+                type="search"
+                placeholder="Search title, donor, email, phone, or address..."
+                aria-label="Search donations"
+              />
+            </div>
+
+            <select id="admin-status-filter" aria-label="Filter by status">
+              <option value="all">All Statuses</option>
+              <option value="available">Available</option>
+              <option value="pending">Pending</option>
+              <option value="claimed">Claimed</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="picked_up">Picked Up</option>
+              <option value="completed">Completed</option>
+              <option value="expired">Expired</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+
+            <button type="button" id="admin-refresh-btn" class="btn btn-secondary btn-sm">
+              <i data-lucide="refresh-cw"></i>
+              <span>Refresh</span>
+            </button>
+
+            <button type="button" id="admin-export-btn" class="btn btn-secondary btn-sm">
+              <i data-lucide="download"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+
+          <div id="admin-records-list" class="admin-records-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Edit Record Modal -->
+    <div
+      id="admin-edit-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="admin-edit-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h2 id="admin-edit-title" style="font-size: 1.35rem">Edit Record</h2>
+            <p id="admin-edit-subtitle" class="field-hint" style="margin-top: 4px">
+              Update details or change status directly in your database.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="admin-edit-close"
+            class="modal-close"
+            aria-label="Close edit dialog"
+          >
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <div id="admin-edit-alert" class="form-alert" role="alert"></div>
+
+        <form id="admin-edit-form" class="form-stack" novalidate>
+          <div class="field">
+            <label id="edit-primary-label" for="adm-title">Title / Full Name</label>
+            <input id="adm-title" name="primaryText" type="text" maxlength="120" required />
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label id="edit-org-label" for="adm-org">Donor / Organization</label>
+              <input id="adm-org" name="orgText" type="text" maxlength="120" required />
+            </div>
+            <div class="field">
+              <label for="adm-status">Status</label>
+              <select id="adm-status" name="status"></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="adm-category">Food category</label>
+              <select id="adm-category" name="category">
+                <option value="cooked_meal">Cooked Meal</option>
+                <option value="bakery">Bakery &amp; Bread</option>
+                <option value="produce">Fresh Produce</option>
+                <option value="packaged">Packaged Goods</option>
+                <option value="other">Other Surplus</option>
+              </select>
+            </div>
+            <div class="field">
+              <label id="edit-qty-label" for="adm-qty">Quantity / Servings</label>
+              <input
+                id="adm-qty"
+                name="quantity"
+                type="number"
+                min="1"
+                max="10000"
+                step="0.5"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="adm-phone">Contact phone</label>
+              <input id="adm-phone" name="phone" type="tel" maxlength="24" required />
+            </div>
+            <div class="field">
+              <label id="edit-date-label" for="adm-datetime">Pickup / Best Before</label>
+              <input id="adm-datetime" name="datetime" type="datetime-local" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="adm-address">Pickup address</label>
+            <input id="adm-address" name="address" type="text" maxlength="240" required />
+          </div>
+
+          <div class="field">
+            <label for="adm-notes">Description / Notes</label>
+            <textarea id="adm-notes" name="notes" maxlength="600"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="./js/admin.js"></script>
+  </body>
+</html>

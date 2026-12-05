@@ -1,0 +1,6 @@
+{
+  "name": "FoodBridge",
+  "description": "Real-time surplus food rescue platform connecting restaurants, caterers, hostels, and event donors with local NGOs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

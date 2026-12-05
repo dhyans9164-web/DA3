@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NGO Live Feed — FoodBridge</title>
+    <meta
+      name="description"
+      content="Discover and claim real-time surplus food donations from verified donors on FoodBridge."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body data-page="ngo">
+    <!-- Route Guard Loading Screen -->
+    <div id="guard-loading" class="guard-loading" role="status">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading live surplus feed...</p>
+    </div>
+
+    <!-- Mobile Top Bar -->
+    <div class="mobile-dash-bar">
+      <a href="./index.html" class="brand-wordmark">FoodBridge</a>
+      <button
+        type="button"
+        id="mobile-sidebar-toggle"
+        class="mobile-menu-btn"
+        style="display: inline-flex"
+        aria-label="Open sidebar"
+      >
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+
+    <!-- Dashboard Shell -->
+    <div id="dashboard-shell" class="dashboard-shell hidden">
+      <aside id="dashboard-sidebar" class="sidebar" aria-label="NGO sidebar">
+        <div class="sidebar-top">
+          <a href="./index.html" class="brand-wordmark">FoodBridge</a>
+
+          <div class="sidebar-user">
+            <span id="sidebar-ngo-name" class="sidebar-user-name">Loading...</span>
+            <span id="sidebar-ngo-meta" class="sidebar-user-meta">Verified NGO</span>
+          </div>
+
+          <nav class="sidebar-nav" aria-label="NGO navigation">
+            <button type="button" class="sidebar-nav-btn active" data-ngo-tab="feed">
+              <span class="sidebar-nav-btn-left">
+                <i data-lucide="radio"></i>
+                <span>Live Surplus Feed</span>
+              </span>
+              <span id="nav-count-feed" class="sidebar-count">0</span>
+            </button>
+
+            <button type="button" class="sidebar-nav-btn" data-ngo-tab="claims">
+              <span class="sidebar-nav-btn-left">
+                <i data-lucide="clipboard-check"></i>
+                <span>My Claims</span>
+              </span>
+              <span id="nav-count-claims" class="sidebar-count">0</span>
+            </button>
+
+            <a href="./index.html" class="sidebar-nav-btn">
+              <span class="sidebar-nav-btn-left">
+                <i data-lucide="globe"></i>
+                <span>Public Impact</span>
+              </span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+          <button type="button" class="btn btn-secondary btn-sm btn-full" data-theme-toggle>
+            <i data-lucide="contrast"></i>
+            <span data-theme-label>Dark Mode</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm btn-full" data-logout-btn>
+            <i data-lucide="log-out"></i>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="workspace-header">
+          <div>
+            <h1 class="workspace-title">NGO Rescue Feed</h1>
+            <p class="workspace-subtitle">
+              Real-time surplus food postings near you. Claims lock immediately to prevent double
+              dispatch.
+            </p>
+          </div>
+          <div class="filter-tabs" role="tablist">
+            <button type="button" class="filter-tab active" data-ngo-tab="feed">
+              Available Feed
+            </button>
+            <button type="button" class="filter-tab" data-ngo-tab="claims">My Claims</button>
+          </div>
+        </header>
+
+        <!-- NGO KPI Strip -->
+        <section class="kpi-strip" aria-label="NGO rescue summary">
+          <div class="kpi-cell">
+            <div class="kpi-label">Available Now</div>
+            <div id="kpi-available-now" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Expiring &lt; 2 Hours</div>
+            <div id="kpi-expiring-soon" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">My Pending Pickups</div>
+            <div id="kpi-pending-pickup" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Completed Pickups</div>
+            <div id="kpi-completed-pickups" class="kpi-value">0</div>
+          </div>
+        </section>
+
+        <!-- View 1: Live Available Feed -->
+        <section id="section-live-feed" aria-label="Available surplus food">
+          <div class="filter-toolbar">
+            <div class="filter-input-wrap">
+              <i data-lucide="search"></i>
+              <input
+                id="filter-search"
+                type="search"
+                placeholder="Search dish, donor, or area..."
+                aria-label="Search surplus food"
+              />
+            </div>
+
+            <select id="filter-category" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+              <option value="cooked_meal">Cooked Meal</option>
+              <option value="bakery">Bakery &amp; Bread</option>
+              <option value="produce">Fresh Produce</option>
+              <option value="packaged">Packaged Goods</option>
+              <option value="other">Other Surplus</option>
+            </select>
+
+            <select id="filter-diet" aria-label="Filter by diet type">
+              <option value="all">All Diet Types</option>
+              <option value="veg">Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="non_veg">Non-Veg</option>
+            </select>
+
+            <select id="filter-sort" aria-label="Sort listings">
+              <option value="newest">Sort: Newest First</option>
+              <option value="expiring">Sort: Expiring Soonest</option>
+            </select>
+          </div>
+
+          <div id="live-feed-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- View 2: My Claims -->
+        <section id="section-my-claims" class="hidden" aria-label="My claimed pickups">
+          <div class="panel-header" style="margin-bottom: 1.5rem">
+            <div>
+              <h2 class="panel-title">My Claimed Pickups</h2>
+              <p class="field-hint">
+                Call the donor directly before dispatch and ask them to tap "Mark as Picked Up" on
+                handover.
+              </p>
+            </div>
+          </div>
+          <div id="my-claims-grid" class="cards-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="./js/ngo.js"></script>
+  </body>
+</html>

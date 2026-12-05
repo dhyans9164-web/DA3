@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Donor Dashboard — FoodBridge</title>
+    <meta
+      name="description"
+      content="Post surplus food and coordinate verified NGO pickups in real time on FoodBridge."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body data-page="donor">
+    <!-- Route Guard Loading Screen -->
+    <div id="guard-loading" class="guard-loading" role="status">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Verifying your donor session...</p>
+    </div>
+
+    <!-- Mobile Top Bar -->
+    <div class="mobile-dash-bar">
+      <a href="./index.html" class="brand-wordmark">FoodBridge</a>
+      <button
+        type="button"
+        id="mobile-sidebar-toggle"
+        class="mobile-menu-btn"
+        style="display: inline-flex"
+        aria-label="Open sidebar"
+      >
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+
+    <!-- Dashboard Shell -->
+    <div id="dashboard-shell" class="dashboard-shell hidden">
+      <aside id="dashboard-sidebar" class="sidebar" aria-label="Donor sidebar">
+        <div class="sidebar-top">
+          <a href="./index.html" class="brand-wordmark">FoodBridge</a>
+
+          <div class="sidebar-user">
+            <span id="sidebar-donor-name" class="sidebar-user-name">Loading...</span>
+            <span id="sidebar-donor-meta" class="sidebar-user-meta">Food Donor</span>
+          </div>
+
+          <nav class="sidebar-nav">
+            <a href="#post-section" class="sidebar-nav-btn active">
+              <span class="sidebar-nav-btn-left">
+                <i data-lucide="plus-circle"></i>
+                <span>Donor Workspace</span>
+              </span>
+              <span id="nav-count-postings" class="sidebar-count">0</span>
+            </a>
+            <a href="./index.html" class="sidebar-nav-btn">
+              <span class="sidebar-nav-btn-left">
+                <i data-lucide="globe"></i>
+                <span>Public Impact</span>
+              </span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+          <button type="button" class="btn btn-secondary btn-sm btn-full" data-theme-toggle>
+            <i data-lucide="contrast"></i>
+            <span data-theme-label>Dark Mode</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm btn-full" data-logout-btn>
+            <i data-lucide="log-out"></i>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="workspace-header">
+          <div>
+            <h1 id="welcome-heading" class="workspace-title">Donor Dashboard</h1>
+            <p class="workspace-subtitle">
+              Post surplus meals and confirm pickups when verified NGO teams arrive.
+            </p>
+          </div>
+          <a href="#my-postings-panel" class="btn btn-secondary btn-sm">View My Postings</a>
+        </header>
+
+        <!-- Donor Stats Summary Strip -->
+        <section class="kpi-strip" aria-label="Donor summary statistics">
+          <div class="kpi-cell">
+            <div class="kpi-label">Total Posted</div>
+            <div id="kpi-total-posted" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Active Available</div>
+            <div id="kpi-active" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Claimed · Pending Pickup</div>
+            <div id="kpi-claimed" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Picked Up</div>
+            <div id="kpi-picked-up" class="kpi-value">0</div>
+          </div>
+        </section>
+
+        <!-- Main Donor Split: Post Form + Live Postings -->
+        <div id="post-section" class="donor-layout">
+          <!-- Post Surplus Food Form -->
+          <section class="panel" aria-labelledby="post-form-heading">
+            <div class="panel-header">
+              <h2 id="post-form-heading" class="panel-title">Post Surplus Food</h2>
+            </div>
+
+            <div id="post-form-alert" class="form-alert" role="alert"></div>
+
+            <form id="post-food-form" class="form-stack" novalidate>
+              <div class="field">
+                <label for="food-title">Food title</label>
+                <input
+                  id="food-title"
+                  name="title"
+                  type="text"
+                  maxlength="120"
+                  placeholder="e.g. Vegetable Pulao &amp; Dal Trays"
+                  required
+                />
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="food-category">Category</label>
+                  <select id="food-category" name="category">
+                    <option value="cooked_meal">Cooked Meal</option>
+                    <option value="bakery">Bakery &amp; Bread</option>
+                    <option value="produce">Fresh Produce</option>
+                    <option value="packaged">Packaged Goods</option>
+                    <option value="other">Other Surplus</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="food-diet">Dietary tag</label>
+                  <select id="food-diet" name="dietType">
+                    <option value="veg">Vegetarian</option>
+                    <option value="vegan">Vegan</option>
+                    <option value="non_veg">Non-Veg</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="food-quantity">Quantity</label>
+                  <input
+                    id="food-quantity"
+                    name="quantity"
+                    type="number"
+                    min="1"
+                    max="10000"
+                    step="0.5"
+                    placeholder="40"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label for="food-unit">Unit</label>
+                  <select id="food-unit" name="unit">
+                    <option value="servings">Servings</option>
+                    <option value="kg">Kilograms (kg)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="food-description">Notes &amp; packaging details</label>
+                <textarea
+                  id="food-description"
+                  name="description"
+                  maxlength="600"
+                  placeholder="Prepared at 7:00 PM, packed in sealed food-grade containers. Bring insulated bags."
+                ></textarea>
+              </div>
+
+              <div class="field">
+                <label for="food-address">Pickup address</label>
+                <input
+                  id="food-address"
+                  name="address"
+                  type="text"
+                  maxlength="240"
+                  placeholder="Loading from profile..."
+                  required
+                />
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="food-expires">Best before (date &amp; time)</label>
+                  <input id="food-expires" name="expiresAt" type="datetime-local" required />
+                </div>
+                <div class="field">
+                  <label for="food-phone">Contact phone</label>
+                  <input
+                    id="food-phone"
+                    name="phone"
+                    type="tel"
+                    maxlength="24"
+                    placeholder="+91 98765 43210"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="food-image">Photo URL (optional)</label>
+                <input
+                  id="food-image"
+                  name="imageUrl"
+                  type="url"
+                  maxlength="500"
+                  placeholder="https://... or choose a category preset below"
+                />
+                <div class="preset-row">
+                  <button type="button" class="preset-btn" data-photo-preset="cooked_meal">
+                    Use Cooked Meal photo
+                  </button>
+                  <button type="button" class="preset-btn" data-photo-preset="bakery">
+                    Use Bakery photo
+                  </button>
+                  <button type="button" class="preset-btn" data-photo-preset="produce">
+                    Use Produce photo
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Publish Surplus Food</button>
+            </form>
+          </section>
+
+          <!-- Live My Postings List -->
+          <section id="my-postings-panel" class="panel" aria-labelledby="postings-heading">
+            <div class="panel-header">
+              <h2 id="postings-heading" class="panel-title">My Postings</h2>
+              <div class="filter-tabs" role="tablist" aria-label="Filter postings by status">
+                <button type="button" class="filter-tab active" data-status-filter="all">All</button>
+                <button type="button" class="filter-tab" data-status-filter="available">
+                  Available
+                </button>
+                <button type="button" class="filter-tab" data-status-filter="claimed">
+                  Claimed
+                </button>
+                <button type="button" class="filter-tab" data-status-filter="picked_up">
+                  Picked Up
+                </button>
+                <button type="button" class="filter-tab" data-status-filter="expired">
+                  Expired
+                </button>
+              </div>
+            </div>
+
+            <div id="postings-list" class="postings-list"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Edit Posting Modal (Only for Available Items) -->
+    <div
+      id="edit-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="edit-modal-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h2 id="edit-modal-title" style="font-size: 1.35rem">Edit Surplus Posting</h2>
+            <p class="field-hint" style="margin-top: 4px">
+              Updates apply immediately while the posting is still available.
+            </p>
+          </div>
+          <button type="button" id="edit-modal-close" class="modal-close" aria-label="Close">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <div id="edit-form-alert" class="form-alert" role="alert"></div>
+
+        <form id="edit-food-form" class="form-stack" novalidate>
+          <div class="field">
+            <label for="edit-title">Food title</label>
+            <input id="edit-title" name="title" type="text" maxlength="120" required />
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="edit-category">Category</label>
+              <select id="edit-category" name="category">
+                <option value="cooked_meal">Cooked Meal</option>
+                <option value="bakery">Bakery &amp; Bread</option>
+                <option value="produce">Fresh Produce</option>
+                <option value="packaged">Packaged Goods</option>
+                <option value="other">Other Surplus</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="edit-diet">Dietary tag</label>
+              <select id="edit-diet" name="dietType">
+                <option value="veg">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="non_veg">Non-Veg</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="edit-quantity">Quantity</label>
+              <input
+                id="edit-quantity"
+                name="quantity"
+                type="number"
+                min="1"
+                max="10000"
+                step="0.5"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="edit-unit">Unit</label>
+              <select id="edit-unit" name="unit">
+                <option value="servings">Servings</option>
+                <option value="kg">Kilograms (kg)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="edit-description">Description</label>
+            <textarea id="edit-description" name="description" maxlength="600"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="edit-address">Pickup address</label>
+            <input id="edit-address" name="address" type="text" maxlength="240" required />
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="edit-expires">Best before</label>
+              <input id="edit-expires" name="expiresAt" type="datetime-local" required />
+            </div>
+            <div class="field">
+              <label for="edit-phone">Contact phone</label>
+              <input id="edit-phone" name="phone" type="tel" maxlength="24" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="edit-image">Photo URL</label>
+            <input id="edit-image" name="imageUrl" type="url" maxlength="500" />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="./js/donor.js"></script>
+  </body>
+</html>

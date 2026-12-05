@@ -1,0 +1,328 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // 1. GLOBAL SAFETY NET (Default-Deny)
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // 2. HARDENED PRIMITIVES & ROLE HELPERS
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'dhyans9164@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isUserRole(expectedRole) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == expectedRole;
+    }
+
+    // =========================================================================
+    // 3. VALIDATION BLUEPRINTS (Anti-Update-Gap)
+    // =========================================================================
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'name', 'email', 'phone', 'city', 'address', 'role', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'name', 'email', 'phone', 'city', 'address', 'role',
+          'orgName', 'orgType', 'regNo', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && isNonEmptyString(data.name, 2, 100)
+        && isNonEmptyString(data.email, 5, 160)
+        && data.email == request.auth.token.email
+        && isNonEmptyString(data.phone, 7, 24)
+        && isNonEmptyString(data.city, 2, 100)
+        && isNonEmptyString(data.address, 3, 240)
+        && (data.role == 'donor' || data.role == 'ngo')
+        && (!('orgName' in data) || isOptionalString(data.orgName, 120))
+        && (!('orgType' in data) || isOptionalString(data.orgType, 60))
+        && (!('regNo' in data) || isOptionalString(data.regNo, 80))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDonation(data) {
+      return data.keys().hasAll([
+          'donorId', 'donorName', 'title', 'category', 'dietType',
+          'quantity', 'unit', 'description', 'address', 'expiresAt',
+          'phone', 'imageUrl', 'status', 'claimedBy', 'claimedByName',
+          'claimedAt', 'pickedUpAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'donorId', 'donorName', 'title', 'category', 'dietType',
+          'quantity', 'unit', 'description', 'address', 'expiresAt',
+          'phone', 'imageUrl', 'status', 'claimedBy', 'claimedByName',
+          'claimedAt', 'pickedUpAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.donorId)
+        && isNonEmptyString(data.donorName, 2, 120)
+        && isNonEmptyString(data.title, 3, 120)
+        && data.category in ['cooked_meal', 'bakery', 'produce', 'packaged', 'other']
+        && data.dietType in ['veg', 'non_veg', 'vegan']
+        && (data.quantity is int || data.quantity is float)
+        && data.quantity > 0
+        && data.quantity <= 10000
+        && data.unit in ['servings', 'kg']
+        && isOptionalString(data.description, 600)
+        && isNonEmptyString(data.address, 3, 240)
+        && data.expiresAt is timestamp
+        && isNonEmptyString(data.phone, 7, 24)
+        && isOptionalString(data.imageUrl, 500)
+        && data.status in ['available', 'claimed', 'picked_up', 'expired', 'cancelled']
+        && (data.claimedBy == null || isValidId(data.claimedBy))
+        && (data.claimedByName == null || isNonEmptyString(data.claimedByName, 1, 120))
+        && (data.claimedAt == null || data.claimedAt is timestamp)
+        && (data.pickedUpAt == null || data.pickedUpAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGlobalStats(data) {
+      return data.keys().hasAll([
+          'mealsSaved', 'donationsPosted', 'activeNgos', 'kgRescued', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'mealsSaved', 'donationsPosted', 'activeNgos', 'kgRescued', 'updatedAt'
+        ])
+        && (data.mealsSaved is int || data.mealsSaved is float)
+        && data.mealsSaved >= 0 && data.mealsSaved <= 100000000
+        && (data.donationsPosted is int || data.donationsPosted is float)
+        && data.donationsPosted >= 0 && data.donationsPosted <= 100000000
+        && (data.activeNgos is int || data.activeNgos is float)
+        && data.activeNgos >= 0 && data.activeNgos <= 10000000
+        && (data.kgRescued is int || data.kgRescued is float)
+        && data.kgRescued >= 0 && data.kgRescued <= 100000000
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // 4. USERS COLLECTION (PII Isolated — Strictly Owner Only)
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'phone', 'city', 'address', 'orgName', 'orgType', 'regNo', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 5. DONATIONS COLLECTION (Role-Scoped & Action-Based State Machine)
+    // =========================================================================
+    match /donations/{donationId} {
+      allow get: if isSignedIn()
+        && isValidId(donationId)
+        && (
+          isAdmin()
+          || existing().donorId == request.auth.uid
+          || existing().claimedBy == request.auth.uid
+          || (existing().status == 'available' && isUserRole('ngo'))
+        );
+
+      allow list: if isSignedIn()
+        && (
+          isAdmin()
+          || existing().donorId == request.auth.uid
+          || existing().claimedBy == request.auth.uid
+          || (existing().status == 'available' && isUserRole('ngo'))
+        );
+
+      allow create: if isVerified()
+        && isValidId(donationId)
+        && isValidDonation(incoming())
+        && incoming().donorId == request.auth.uid
+        && incoming().status == 'available'
+        && incoming().claimedBy == null
+        && incoming().claimedByName == null
+        && incoming().claimedAt == null
+        && incoming().pickedUpAt == null
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isUserRole('donor');
+
+      allow update: if isVerified()
+        && isValidId(donationId)
+        && isValidDonation(incoming())
+        && incoming().donorId == existing().donorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Admin management escape hatch (edit, cancel, or adjust status)
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'category', 'dietType', 'quantity', 'unit',
+              'description', 'address', 'expiresAt', 'phone', 'imageUrl',
+              'status', 'claimedBy', 'claimedByName', 'claimedAt', 'pickedUpAt', 'updatedAt'
+            ])
+          )
+          ||
+          // Action 1: Owning donor edits an available posting
+          (
+            existing().status != 'picked_up'
+            && existing().donorId == request.auth.uid
+            && existing().status == 'available'
+            && incoming().status == 'available'
+            && incoming().claimedBy == null
+            && incoming().claimedByName == null
+            && incoming().claimedAt == null
+            && incoming().pickedUpAt == null
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'category', 'dietType', 'quantity', 'unit',
+              'description', 'address', 'expiresAt', 'phone', 'imageUrl', 'updatedAt'
+            ])
+          )
+          ||
+          // Action 2: Verified NGO claims an available posting (race-condition safe)
+          (
+            existing().status == 'available'
+            && existing().claimedBy == null
+            && incoming().status == 'claimed'
+            && incoming().claimedBy == request.auth.uid
+            && incoming().claimedByName is string
+            && incoming().claimedByName.size() >= 1
+            && incoming().claimedAt == request.time
+            && incoming().pickedUpAt == null
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'claimedBy', 'claimedByName', 'claimedAt', 'updatedAt'
+            ])
+            && isUserRole('ngo')
+          )
+          ||
+          // Action 3: Owning donor confirms pickup (terminal state)
+          (
+            existing().donorId == request.auth.uid
+            && existing().status == 'claimed'
+            && incoming().status == 'picked_up'
+            && incoming().claimedBy == existing().claimedBy
+            && incoming().claimedByName == existing().claimedByName
+            && incoming().claimedAt == existing().claimedAt
+            && incoming().pickedUpAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'pickedUpAt', 'updatedAt'
+            ])
+          )
+          ||
+          // Action 4: Owning donor marks an available posting as expired or cancelled
+          (
+            existing().donorId == request.auth.uid
+            && existing().status == 'available'
+            && (incoming().status == 'expired' || incoming().status == 'cancelled')
+            && incoming().claimedBy == null
+            && incoming().claimedByName == null
+            && incoming().claimedAt == null
+            && incoming().pickedUpAt == null
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerified()
+        && isValidId(donationId)
+        && (
+          isAdmin()
+          || (existing().donorId == request.auth.uid && existing().status == 'available')
+        );
+    }
+
+    // =========================================================================
+    // 6. GLOBAL STATS COLLECTION (Public Impact Counters, Zero PII)
+    // =========================================================================
+    match /stats/{statId} {
+      allow get: if statId == 'global';
+      allow list: if false;
+
+      allow create: if isVerified()
+        && statId == 'global'
+        && isValidGlobalStats(incoming())
+        && incoming().mealsSaved <= 10000
+        && incoming().donationsPosted <= 10
+        && incoming().activeNgos <= 10
+        && incoming().kgRescued <= 5000
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && statId == 'global'
+        && isValidGlobalStats(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().mealsSaved >= existing().mealsSaved
+        && incoming().mealsSaved <= existing().mealsSaved + 10000
+        && incoming().donationsPosted >= existing().donationsPosted
+        && incoming().donationsPosted <= existing().donationsPosted + 5
+        && incoming().activeNgos >= existing().activeNgos
+        && incoming().activeNgos <= existing().activeNgos + 1
+        && incoming().kgRescued >= existing().kgRescued
+        && incoming().kgRescued <= existing().kgRescued + 5000
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'mealsSaved', 'donationsPosted', 'activeNgos', 'kgRescued', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+  }
+}

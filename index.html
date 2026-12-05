@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FoodBridge — Turn Surplus Into Smiles</title>
+    <meta
+      name="description"
+      content="Real-time surplus food rescue platform connecting restaurants, caterers, hostels, and event donors with local NGOs."
+    />
+    <meta property="og:title" content="FoodBridge — Turn Surplus Into Smiles" />
+    <meta
+      property="og:description"
+      content="Real-time surplus food rescue platform connecting restaurants, caterers, hostels, and event donors with local NGOs."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Google Fonts: Plus Jakarta Sans (Display) + DM Sans (Body) + JetBrains Mono (Data) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Lucide Icons via CDN -->
+    <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body data-page="landing">
+    <!-- Sticky Glassmorphism Navbar (Strict 3-Zone Contract) -->
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="./index.html" class="brand-wordmark">FoodBridge</a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#how-it-works" class="nav-link">How It Works</a>
+          <a href="#impact" class="nav-link">Impact</a>
+          <a href="#stories" class="nav-link">Stories</a>
+          <a href="#book-pickup" class="nav-link">Book Pickup</a>
+        </nav>
+
+        <div class="nav-action">
+          <button
+            type="button"
+            id="nav-auth-btn"
+            class="btn btn-primary btn-sm"
+            data-open-auth="login"
+          >
+            Login / Sign Up
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="mobile-menu-btn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+
+      <div id="mobile-drawer" class="mobile-drawer">
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#impact" class="nav-link">Impact</a>
+        <a href="#stories" class="nav-link">Stories</a>
+        <a href="#book-pickup" class="nav-link">Book Pickup</a>
+        <button
+          type="button"
+          id="mobile-auth-btn"
+          class="btn btn-primary btn-full"
+          data-open-auth="login"
+        >
+          Login / Sign Up
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="hero-eyebrow">Real-time surplus food rescue network</p>
+              <h1 class="hero-title">
+                Turn Surplus <span class="hero-title-accent">Into Smiles</span>
+              </h1>
+              <p class="hero-subtext">
+                FoodBridge connects restaurants, caterers, hostels, and event kitchens with
+                verified local NGOs in real time so safe, freshly prepared meals reach people
+                within hours instead of landfills.
+              </p>
+
+              <div class="hero-actions">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  data-open-auth="signup"
+                  data-default-role="donor"
+                >
+                  I'm a Donor
+                  <i data-lucide="arrow-right"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  data-open-auth="signup"
+                  data-default-role="ngo"
+                >
+                  I'm an NGO
+                </button>
+              </div>
+
+              <div class="hero-proof-line">
+                <span>Zero platform fees</span>
+                <span aria-hidden="true">·</span>
+                <span>Transactional pickup claims</span>
+                <span aria-hidden="true">·</span>
+                <span>Live expiry countdowns</span>
+              </div>
+            </div>
+
+            <div class="hero-media">
+              <img
+                src="/src/assets/images/hero_food_rescue_1796455411835.jpg"
+                alt="Chefs and community volunteers packing fresh surplus meals and seasonal vegetables for NGO pickup"
+                referrerpolicy="no-referrer"
+              />
+              <div class="hero-media-caption">
+                <strong>From kitchen prep table to community dining room</strong>
+                <span>Coordinated pickups completed before best-before windows close</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full-Width Live Impact Counter Band (Real-Time Firestore onSnapshot) -->
+          <div id="impact" class="impact-band" aria-label="Live community impact metrics">
+            <div class="impact-stat">
+              <span id="stat-meals-saved" class="impact-value">0</span>
+              <span class="impact-label">Meals Saved</span>
+              <span class="impact-meta">Verified pickups completed</span>
+            </div>
+            <div class="impact-stat">
+              <span id="stat-donations-posted" class="impact-value">0</span>
+              <span class="impact-label">Donations Posted</span>
+              <span class="impact-meta">Live across partner kitchens</span>
+            </div>
+            <div class="impact-stat">
+              <span id="stat-active-ngos" class="impact-value">0</span>
+              <span class="impact-label">NGOs Active</span>
+              <span class="impact-meta">Registered rescue teams</span>
+            </div>
+            <div class="impact-stat">
+              <span id="stat-kg-rescued" class="impact-value">0.0</span>
+              <span class="impact-label">kg of Food Rescued</span>
+              <span class="impact-meta">Diverted from landfill waste</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works: 3-Step Workflow -->
+      <section id="how-it-works" class="section section-muted">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="section-title">How FoodBridge works</h2>
+            <p class="section-desc">
+              A three-step coordination workflow built for busy kitchen staff and fast-moving
+              community food rescue teams.
+            </p>
+          </div>
+
+          <div class="steps-grid">
+            <article class="step-card">
+              <div class="step-media">
+                <img
+                  src="/src/assets/images/food_cooked_meals_1796455413136.jpg"
+                  alt="Fresh cooked vegetarian grain bowls and lentils packed in catering trays"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+              <div class="step-body">
+                <span class="step-num">01. Post Surplus</span>
+                <h3 class="step-title">List extra food in under a minute</h3>
+                <p class="step-text">
+                  Kitchen staff log the dish name, dietary type, servings or kilograms, and
+                  best-before time. Saved pickup address and contact details prefill automatically.
+                </p>
+              </div>
+            </article>
+
+            <article class="step-card">
+              <div class="step-media">
+                <img
+                  src="/src/assets/images/food_bakery_bread_1796455412159.jpg"
+                  alt="Artisanal sourdough loaves and pastries packed in wooden bakery crates for pickup"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+              <div class="step-body">
+                <span class="step-num">02. Claim Pickup</span>
+                <h3 class="step-title">NGOs reserve food without double-booking</h3>
+                <p class="step-text">
+                  Verified NGOs see new listings instantaneously on their live feed with countdown
+                  timers. One-click transactional claims lock the batch to a single collector.
+                </p>
+              </div>
+            </article>
+
+            <article class="step-card">
+              <div class="step-media">
+                <img
+                  src="/src/assets/images/food_fresh_produce_1796455413775.jpg"
+                  alt="Fresh seasonal vegetables, greens, and citrus organized in harvest crates"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+              <div class="step-body">
+                <span class="step-num">03. Pick Up & Track</span>
+                <h3 class="step-title">Confirm handover and grow live impact</h3>
+                <p class="step-text">
+                  Once volunteers arrive and collect the food, the donor clicks "Mark as Picked Up"
+                  to close the loop and update total meals saved and kilograms rescued in real time.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Partner Stories (Claim-to-Proof Adjacency) -->
+      <section id="stories" class="section">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="section-title">Trusted by kitchens and rescue teams</h2>
+            <p class="section-desc">
+              Measurable waste reduction and faster evening distributions from partners running
+              daily pickups on FoodBridge.
+            </p>
+          </div>
+
+          <div class="stories-grid">
+            <article class="story-card">
+              <div>
+                <div class="story-metric">1,840 meals redirected in 4 months</div>
+                <p class="story-quote">
+                  "Before FoodBridge, leftover buffet trays from campus dinners went straight to
+                  compost because calling shelters took too long. Now a verified NGO claims our
+                  postings within 15 minutes."
+                </p>
+              </div>
+              <div class="story-author">
+                <strong>Rohan Deshmukh</strong>
+                <span>Mess Operations Manager · Sahyadri Student Hostels</span>
+              </div>
+            </article>
+
+            <article class="story-card">
+              <div>
+                <div class="story-metric">42 min average pickup turnaround</div>
+                <p class="story-quote">
+                  "Having live expiry countdowns and exact serving counts lets our two pickup vans
+                  plan routes accurately. We never arrive at a kitchen only to find someone else
+                  already collected the batch."
+                </p>
+              </div>
+              <div class="story-author">
+                <strong>Meera Nair</strong>
+                <span>Logistics Coordinator · Annapurna Seva Trust</span>
+              </div>
+            </article>
+
+            <article class="story-card">
+              <div>
+                <div class="story-metric">68% drop in nightly bakery surplus waste</div>
+                <p class="story-quote">
+                  "At 8:30 PM our bakers post unsold sourdough loaves and whole-wheat rolls in thirty
+                  seconds. Morning shelters receive fresh bread and we track every kilogram saved."
+                </p>
+              </div>
+              <div class="story-author">
+                <strong>Arjun Kulkarni</strong>
+                <span>Head Baker · Hearth &amp; Grain Bakery</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pickup Booking Form Section (Saves directly to Supabase) -->
+      <section id="book-pickup" class="section section-muted">
+        <div class="container">
+          <div class="booking-grid">
+            <div class="booking-copy">
+              <p class="hero-eyebrow">Fast dispatch scheduling</p>
+              <h2 class="section-title">Book a surplus food pickup</h2>
+              <p class="section-desc">
+                Hosting an event, running a kitchen shift, or scheduling an NGO collection run?
+                Submit your pickup details below and our dispatch log records your booking
+                immediately.
+              </p>
+
+              <div class="booking-checklist">
+                <div class="booking-check-item">
+                  <strong>01. Instant confirmation</strong>
+                  <span>Every booking is validated and stored immediately for dispatch coordination.</span>
+                </div>
+                <div class="booking-check-item">
+                  <strong>02. Temperature-safe windows</strong>
+                  <span>Specify your preferred pickup window and serving count so the right vehicle arrives.</span>
+                </div>
+                <div class="booking-check-item">
+                  <strong>03. Private contact handling</strong>
+                  <span>Phone numbers and pickup addresses stay restricted to verified dispatch coordinators.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header" style="margin-bottom: 1.25rem">
+                <h3 class="panel-title">Pickup Booking Form</h3>
+              </div>
+
+              <div id="booking-form-alert" class="form-alert" role="alert"></div>
+
+              <form id="pickup-booking-form" class="form-stack" novalidate>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="booking-name">Full name</label>
+                    <input
+                      id="booking-name"
+                      name="full_name"
+                      type="text"
+                      maxlength="100"
+                      placeholder="Ananya Rao"
+                      required
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="booking-role">Booking as</label>
+                    <select id="booking-role" name="role">
+                      <option value="donor">Food Donor (Schedule Pickup)</option>
+                      <option value="ngo">NGO / Rescue Team (Request Allocation)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label for="booking-email">Email address</label>
+                    <input
+                      id="booking-email"
+                      name="email"
+                      type="email"
+                      maxlength="160"
+                      placeholder="ananya@kitchen.org"
+                      required
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="booking-phone">Contact phone</label>
+                    <input
+                      id="booking-phone"
+                      name="phone"
+                      type="tel"
+                      maxlength="24"
+                      placeholder="+91 98765 43210"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label for="booking-org">Organization / Venue</label>
+                    <input
+                      id="booking-org"
+                      name="organization"
+                      type="text"
+                      maxlength="120"
+                      placeholder="Green Leaf Bistro / Campus Mess"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="booking-food-type">Food category</label>
+                    <select id="booking-food-type" name="food_type">
+                      <option value="cooked_meal">Cooked Meal</option>
+                      <option value="bakery">Bakery &amp; Bread</option>
+                      <option value="produce">Fresh Produce</option>
+                      <option value="packaged">Packaged Goods</option>
+                      <option value="other">Other Surplus</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label for="booking-servings">Estimated servings</label>
+                    <input
+                      id="booking-servings"
+                      name="estimated_servings"
+                      type="number"
+                      min="1"
+                      max="10000"
+                      placeholder="50"
+                      required
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="booking-datetime">Preferred pickup date &amp; time</label>
+                    <input
+                      id="booking-datetime"
+                      name="pickup_datetime"
+                      type="datetime-local"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="booking-address">Pickup address</label>
+                  <input
+                    id="booking-address"
+                    name="pickup_address"
+                    type="text"
+                    maxlength="240"
+                    placeholder="42 Indiranagar 100ft Rd, Bengaluru"
+                    required
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="booking-notes">Packaging or access notes (optional)</label>
+                  <textarea
+                    id="booking-notes"
+                    name="notes"
+                    maxlength="600"
+                    placeholder="Gate entry instructions, vegetarian/vegan details, or insulated tray count."
+                  ></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Submit Pickup Booking</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section id="faq" class="section">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="section-title">Frequently asked questions</h2>
+            <p class="section-desc">
+              Practical answers on food safety windows, NGO verification, and pickup coordination.
+            </p>
+          </div>
+
+          <div class="faq-list">
+            <div class="faq-item" data-open="true">
+              <button type="button" class="faq-trigger" aria-expanded="true">
+                <span>What types of surplus food can donors post?</span>
+                <i data-lucide="chevron-down"></i>
+              </button>
+              <div class="faq-answer">
+                Restaurants, hostels, caterers, and bakeries can post untouched cooked meals,
+                freshly baked goods, raw produce, and sealed packaged items that remain safely
+                within their best-before window.
+              </div>
+            </div>
+
+            <div class="faq-item" data-open="false">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>How does FoodBridge prevent two NGOs from claiming the same pickup?</span>
+                <i data-lucide="chevron-down"></i>
+              </button>
+              <div class="faq-answer">
+                Every "Claim Pickup" action runs inside a Firestore database transaction backed by
+                strict security rules. Only the first NGO's claim commits; any simultaneous click is
+                safely notified that the batch is already reserved.
+              </div>
+            </div>
+
+            <div class="faq-item" data-open="false">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Is FoodBridge free for donors and NGOs?</span>
+                <i data-lucide="chevron-down"></i>
+              </button>
+              <div class="faq-answer">
+                Yes. Posting surplus food and claiming verified pickups is completely free for
+                donors and registered non-profit organizations.
+              </div>
+            </div>
+
+            <div class="faq-item" data-open="false">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>What happens when a food listing reaches its best-before time?</span>
+                <i data-lucide="chevron-down"></i>
+              </button>
+              <div class="faq-answer">
+                Live countdown timers track every posting down to the minute. Once the best-before
+                window expires, the item is automatically hidden from the NGO feed so volunteers
+                only collect safe, fresh food.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Quiet Footer -->
+    <footer id="contact" class="footer">
+      <div class="container footer-inner">
+        <div class="footer-meta">
+          <a href="./index.html" class="brand-wordmark">FoodBridge</a>
+          <p class="footer-copy">
+            Connecting surplus kitchens with community kitchens ·
+            <a href="mailto:hello@foodbridge.org">hello@foodbridge.org</a>
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="#how-it-works">How It Works</a>
+          <a href="#impact">Live Impact</a>
+          <a href="#book-pickup">Book Pickup</a>
+          <a href="./admin.html">Admin</a>
+          <button type="button" class="btn btn-secondary btn-sm" data-theme-toggle>
+            <span data-theme-label>Dark Mode</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Login / Sign-Up / Onboarding Modal -->
+    <div
+      id="auth-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="auth-modal-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h2 id="auth-modal-title" style="font-size: 1.5rem">Welcome back</h2>
+            <p id="auth-modal-subtitle" class="field-hint" style="margin-top: 4px">
+              Sign in to access your FoodBridge dashboard.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="auth-modal-close"
+            class="modal-close"
+            aria-label="Close dialog"
+          >
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <div id="auth-tabs-wrap" class="segmented-tabs" role="tablist">
+          <button
+            type="button"
+            id="tab-login"
+            class="segmented-tab active"
+            role="tab"
+            aria-selected="true"
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            id="tab-signup"
+            class="segmented-tab"
+            role="tab"
+            aria-selected="false"
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <div id="auth-alert" class="form-alert" role="alert"></div>
+
+        <!-- Panel 1: Login -->
+        <div id="panel-login">
+          <form id="login-form" class="form-stack" novalidate>
+            <div class="field">
+              <label for="login-email">Email address</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@organization.org"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <label for="login-password">Password</label>
+                <button type="button" id="forgot-password-btn" class="link-btn">
+                  Forgot password?
+                </button>
+              </div>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+          </form>
+
+          <div class="auth-divider">or continue instantly</div>
+
+          <button type="button" class="btn btn-secondary btn-full" data-google-auth>
+            Continue with Google
+          </button>
+        </div>
+
+        <!-- Panel 2: Sign Up -->
+        <div id="panel-signup" class="hidden">
+          <form id="signup-form" class="form-stack" novalidate>
+            <div class="field">
+              <label>I am registering as</label>
+              <div class="role-grid">
+                <label class="role-option selected">
+                  <input type="radio" name="role" value="donor" checked />
+                  <strong>Food Donor</strong>
+                  <span>Restaurant, hostel, caterer</span>
+                </label>
+                <label class="role-option">
+                  <input type="radio" name="role" value="ngo" />
+                  <strong>NGO / Collector</strong>
+                  <span>Claim &amp; distribute meals</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="signup-name">Full name</label>
+                <input id="signup-name" name="name" type="text" placeholder="Priya Sharma" required />
+              </div>
+              <div class="field">
+                <label for="signup-phone">Contact phone</label>
+                <input
+                  id="signup-phone"
+                  name="phone"
+                  type="tel"
+                  placeholder="+91 98765 43210"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="signup-email">Email address</label>
+                <input
+                  id="signup-email"
+                  name="email"
+                  type="email"
+                  placeholder="contact@kitchen.org"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="signup-password">Password</label>
+                <input
+                  id="signup-password"
+                  name="password"
+                  type="password"
+                  minlength="6"
+                  placeholder="Min. 6 characters"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="signup-city">City</label>
+                <input id="signup-city" name="city" type="text" placeholder="Bengaluru" required />
+              </div>
+              <div class="field">
+                <label for="signup-org">Organization name</label>
+                <input
+                  id="signup-org"
+                  name="orgName"
+                  type="text"
+                  placeholder="Green Leaf Bistro / Hope Trust"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="signup-address">Pickup / Organization address</label>
+              <input
+                id="signup-address"
+                name="address"
+                type="text"
+                placeholder="42 Indiranagar 100ft Rd, Bengaluru"
+                required
+              />
+            </div>
+
+            <!-- Extra fields: Donor -->
+            <div class="field" data-role-extra="donor">
+              <label for="signup-org-type">Donor organization type</label>
+              <select id="signup-org-type" name="orgType">
+                <option value="Restaurant">Restaurant</option>
+                <option value="Caterer">Caterer / Banquet</option>
+                <option value="Hostel / Mess">Hostel / University Mess</option>
+                <option value="Bakery / Grocery">Bakery / Grocery</option>
+                <option value="Event / Corporate">Event / Corporate Kitchen</option>
+              </select>
+            </div>
+
+            <!-- Extra fields: NGO -->
+            <div class="field hidden" data-role-extra="ngo">
+              <label for="signup-reg-no">NGO Registration Number</label>
+              <input
+                id="signup-reg-no"
+                name="regNo"
+                type="text"
+                placeholder="e.g. NGO-KA-2024-8812"
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+          </form>
+
+          <div class="auth-divider">or sign up with one click</div>
+
+          <button type="button" class="btn btn-secondary btn-full" data-google-auth>
+            Continue with Google
+          </button>
+        </div>
+
+        <!-- Panel 3: Email Verification Gate -->
+        <div id="panel-verify" class="hidden form-stack">
+          <p class="food-card-desc">
+            We sent a verification link to <strong id="verify-email-address">your email</strong>.
+            Open the link in your inbox, then click below to enter your dashboard.
+          </p>
+          <button type="button" id="check-verify-btn" class="btn btn-primary btn-full">
+            I've Verified — Continue
+          </button>
+          <div class="form-row">
+            <button type="button" id="resend-verify-btn" class="btn btn-secondary btn-sm">
+              Resend Email
+            </button>
+            <button type="button" id="verify-signout-btn" class="btn btn-ghost btn-sm">
+              Use Different Account
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel 4: Complete Profile (First-time Google Sign-In) -->
+        <div id="panel-complete-profile" class="hidden">
+          <form id="complete-profile-form" class="form-stack" novalidate>
+            <div class="field">
+              <label>Select your FoodBridge role</label>
+              <div class="role-grid">
+                <label class="role-option selected">
+                  <input type="radio" name="role" value="donor" checked />
+                  <strong>Food Donor</strong>
+                  <span>Post surplus meals</span>
+                </label>
+                <label class="role-option">
+                  <input type="radio" name="role" value="ngo" />
+                  <strong>NGO / Collector</strong>
+                  <span>Claim live pickups</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="comp-name">Full name</label>
+                <input id="comp-name" name="name" type="text" required />
+              </div>
+              <div class="field">
+                <label for="comp-phone">Contact phone</label>
+                <input id="comp-phone" name="phone" type="tel" placeholder="+91 98765 43210" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="comp-city">City</label>
+                <input id="comp-city" name="city" type="text" placeholder="Bengaluru" required />
+              </div>
+              <div class="field">
+                <label for="comp-org">Organization name</label>
+                <input id="comp-org" name="orgName" type="text" placeholder="Kitchen or NGO name" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="comp-address">Pickup / Organization address</label>
+              <input
+                id="comp-address"
+                name="address"
+                type="text"
+                placeholder="Street address & landmark"
+                required
+              />
+            </div>
+
+            <div class="field" data-role-extra="donor">
+              <label for="comp-org-type">Donor organization type</label>
+              <select id="comp-org-type" name="orgType">
+                <option value="Restaurant">Restaurant</option>
+                <option value="Caterer">Caterer / Banquet</option>
+                <option value="Hostel / Mess">Hostel / University Mess</option>
+                <option value="Bakery / Grocery">Bakery / Grocery</option>
+                <option value="Event / Corporate">Event / Corporate Kitchen</option>
+              </select>
+            </div>
+
+            <div class="field hidden" data-role-extra="ngo">
+              <label for="comp-reg-no">NGO Registration Number</label>
+              <input id="comp-reg-no" name="regNo" type="text" placeholder="e.g. NGO-KA-2024-8812" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Save &amp; Open Dashboard</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="./js/auth.js"></script>
+    <script>
+      window.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide) window.lucide.createIcons();
+      });
+    </script>
+  </body>
+</html>

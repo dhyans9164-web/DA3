@@ -1,0 +1,226 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated FoodBridge user profile for either a food Donor or an NGO collector.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "address": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "role": {
+          "type": "string",
+          "enum": ["donor", "ngo"]
+        },
+        "orgName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "orgType": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "regNo": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "email", "phone", "city", "address", "role", "createdAt", "updatedAt"]
+    },
+    "Donation": {
+      "title": "Donation",
+      "description": "A real-time surplus food posting created by a donor and claimed/picked up by an NGO.",
+      "type": "object",
+      "properties": {
+        "donorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "donorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["cooked_meal", "bakery", "produce", "packaged", "other"]
+        },
+        "dietType": {
+          "type": "string",
+          "enum": ["veg", "non_veg", "vegan"]
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["servings", "kg"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "address": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "claimed", "picked_up", "expired", "cancelled"]
+        },
+        "claimedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "claimedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "claimedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "pickedUpAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "donorId",
+        "donorName",
+        "title",
+        "category",
+        "dietType",
+        "quantity",
+        "unit",
+        "description",
+        "address",
+        "expiresAt",
+        "phone",
+        "imageUrl",
+        "status",
+        "claimedBy",
+        "claimedByName",
+        "claimedAt",
+        "pickedUpAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GlobalStats": {
+      "title": "GlobalStats",
+      "description": "Public aggregate impact counters displayed on the FoodBridge landing page.",
+      "type": "object",
+      "properties": {
+        "mealsSaved": {
+          "type": "number"
+        },
+        "donationsPosted": {
+          "type": "number"
+        },
+        "activeNgos": {
+          "type": "number"
+        },
+        "kgRescued": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["mealsSaved", "donationsPosted", "activeNgos", "kgRescued", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profiles with role ('donor' or 'ngo') and contact information. Strictly owner-only read/write."
+    },
+    "/donations/{donationId}": {
+      "schema": {
+        "$ref": "#/entities/Donation"
+      },
+      "description": "Surplus food postings created by verified donors, claimable transactionally by verified NGOs."
+    },
+    "/stats/{statId}": {
+      "schema": {
+        "$ref": "#/entities/GlobalStats"
+      },
+      "description": "Global impact counters (specifically /stats/global) readable publicly for the live landing page counter."
+    }
+  }
+}
